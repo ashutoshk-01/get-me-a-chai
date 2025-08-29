@@ -11,17 +11,18 @@ export const initiate = async (amount, to_user, paymentForm) => {
     
     const user = await User.findOne({username: to_user})
     const secret = user.razorpaysecret;
-    if (!process.env.KEY_ID || !secret) {
+    const razorpayid = user.razorpayid;
+    if (!razorpayid || !secret) {
       throw new Error('Razorpay API keys are not configured. Please check your environment variables.');
     }
 
     console.log('Initializing Razorpay with:', {
-      keyId: process.env.KEY_ID ? 'Present' : 'Missing',
+      keyId: razorpayid ? 'Present' : 'Missing',
       keySecret: secret ? 'Present' : 'Missing'
     });
 
     const instance = new Razorpay({
-      key_id: process.env.KEY_ID,
+      key_id: razorpayid,
       key_secret:secret,
     });
 
@@ -43,7 +44,7 @@ export const initiate = async (amount, to_user, paymentForm) => {
 
     return {
         order : order,
-        key_id : process.env.KEY_ID,
+        key_id : razorpayid,
     };
   } catch (error) {
     console.error("Payment initiation error:", error);
